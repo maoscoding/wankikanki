@@ -20,7 +20,7 @@ jobs:
 
   build:
     needs: test
-    # GitHub often runs out of Macs with Apple chips. An Intel one builds the same app.
+    # An Intel Mac builds the same app as one with an Apple chip.
     runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
