@@ -1,0 +1,51 @@
+name: Build the iPhone app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  VERSION: 1.0.${{ github.run_number }}
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test the scheduling and Japanese code
+        run: node --test tests/*.test.js
+
+      - name: Open the app on a simulated iPhone
+        run: |
+          sh ios/build.sh simulator
+          phone=$(xcrun simctl list devices available -j | node -e '
+            const all = Object.values(JSON.parse(require("fs").readFileSync(0)).devices).flat();
+            console.log(all.find((d) => d.name.startsWith("iPhone")).udid)')
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" build/simulator/Oboe.app
+          xcrun simctl launch "$phone" app.oboe.study
+          sleep 15
+          xcrun simctl io "$phone" screenshot build/screenshot.png
+          # fails here if the app has crashed since it was opened
+          xcrun simctl spawn "$phone" launchctl list | grep app.oboe.study
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshot
+          path: build/screenshot.png
+
+      - name: Build the app for a real iPhone
+        run: sh ios/build.sh
+      - name: Publish it for AltStore
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          node ios/source.js
+          cp ios/icons/store.png build/icon.png
+          gh release create "v$VERSION" build/Oboe.ipa build/source.json build/icon.png \
+            --target "$GITHUB_SHA" --title "Oboe $VERSION" --notes "Install or update it from AltStore."
