@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 VERSION="${VERSION:-1.0.0}"
 
 if [ "${1:-}" = simulator ]; then
-  SDK=iphonesimulator TARGET=arm64-apple-ios16.0-simulator APP=build/simulator/Oboe.app
+  SDK=iphonesimulator TARGET=$(uname -m)-apple-ios16.0-simulator APP=build/simulator/Oboe.app
 else
   SDK=iphoneos TARGET=arm64-apple-ios16.0 APP=build/Payload/Oboe.app
 fi

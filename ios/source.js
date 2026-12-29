@@ -17,6 +17,7 @@ const app = {
   iconURL: `${latest}/icon.png`,
   tintColor: '#d9372b',
   category: 'utilities',
+  screenshots: [`${latest}/screenshot.png`],
   versions: [{
     version: VERSION,
     buildVersion: VERSION,

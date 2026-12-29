@@ -43,8 +43,9 @@ The app is the web page in `www/`. `ios/Oboe.swift` wraps it for the phone and a
 | Try it on a computer | `node .claude/serve.js`, then open http://localhost:5178 |
 | Run the tests | `node --test tests/*.test.js` |
 | Build the app on a Mac | `sh ios/build.sh` |
+| Try it on a simulated iPhone, on a Mac | `sh ios/try.sh` |
 
-Each push to `main` runs the tests, opens the app on a simulated iPhone, builds `Oboe.ipa` and publishes it as a release. AltStore then offers the update.
+Each push runs the tests, opens the app on a simulated iPhone and builds `Oboe.ipa`. A push to `main` also publishes it as a release, and AltStore then offers the update.
 
 To add built-in words, edit `www/decks.js`. To accept more English wordings, such as "movie" for "film", edit the list in `www/english.js`.
 
